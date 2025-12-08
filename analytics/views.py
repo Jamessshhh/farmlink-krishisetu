@@ -7,15 +7,22 @@ import random
 # --- WEATHER DASHBOARD VIEW ---
 @login_required
 def weather_dashboard(request):
-    # Default to Kathmandu if no location found
+    # Default location
     location = 'Kathmandu'
     
-    # Try to get user's location from profile (if it exists)
-    if hasattr(request.user, 'profile') and request.user.profile.location:
-        location = request.user.profile.location
+    # SAFER CHECK: Try to get location, district, or city from profile
+    if hasattr(request.user, 'profile'):
+        profile = request.user.profile
+        # Try finding a valid location field
+        if getattr(profile, 'location', None):
+            location = profile.location
+        elif getattr(profile, 'district', None):
+            location = profile.district
+        elif getattr(profile, 'city', None):
+            location = profile.city
 
-    # OpenWeatherMap API (Free Key)
-    api_key = 'b1b15e88fa797225412429c1c50c122a1'  # Using a public test key for now
+    # OpenWeatherMap API
+    api_key = 'b1b15e88fa797225412429c1c50c122a1' 
     url = f'http://api.openweathermap.org/data/2.5/weather?q={location}&appid={api_key}&units=metric'
 
     weather_data = None
@@ -35,12 +42,12 @@ def weather_dashboard(request):
                 'wind_speed': data['wind']['speed'],
             }
             
-            # Simple Farming Alerts
+            # Simple Alerts
             cond = weather_data['condition'].lower()
             if 'rain' in cond:
                 alert = "🌧️ Heavy Rain Alert: Delay pesticide spraying."
             elif 'clear' in cond and weather_data['temperature'] > 30:
-                alert = "☀️ Heat Stress: Ensure irrigation for sensitive crops."
+                alert = "☀️ Heat Stress: Ensure irrigation."
             else:
                 alert = "✅ Good conditions for field work."
                 
@@ -53,8 +60,6 @@ def weather_dashboard(request):
         'today': datetime.date.today()
     }
     return render(request, 'analytics/weather_dashboard.html', context)
-
-
 # --- DIET PRICE PREDICTOR (No Heavy Libraries) ---
 MARKET_RATES = {
     'Rice (Mota)': 55, 'Rice (Basmati)': 140, 'Wheat': 45, 'Maize': 35,
