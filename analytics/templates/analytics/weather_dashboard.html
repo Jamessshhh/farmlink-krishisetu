@@ -1,133 +1,104 @@
-{% extends 'marketplace/base.html' %}
+{% extends 'base.html' %}
+{% load static %}
 
 {% block content %}
-<style>
-    .weather-header {
-        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-        padding: 60px 0 100px;
-        color: white;
-        border-radius: 0 0 50px 50px;
-        margin-bottom: -60px;
-    }
-    .weather-card {
-        background: white; border: none; border-radius: 20px;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.1); overflow: hidden;
-    }
-    .search-box {
-        background: white; padding: 10px; border-radius: 50px;
-        box-shadow: 0 5px 15px rgba(0,0,0,0.1); display: flex; width: 100%; max-width: 500px; margin: 0 auto;
-    }
-    .search-input { border: none; flex-grow: 1; padding: 10px 20px; outline: none; border-radius: 50px; }
-    .btn-loc { background: #0dcaf0; color: white; border: none; width: 45px; height: 45px; border-radius: 50%; margin-right: 5px; transition: 0.2s; }
-    .btn-loc:hover { background: #0b9ac1; transform: scale(1.1); }
-    .btn-search { background: #198754; color: white; border: none; padding: 10px 25px; border-radius: 50px; font-weight: bold; transition: 0.2s; }
-    .btn-search:hover { background: #146c43; transform: translateY(-2px); }
+<div class="container mt-4">
     
-    .forecast-item { text-align: center; padding: 15px; border-right: 1px solid #eee; }
-    .forecast-item:last-child { border-right: none; }
-</style>
+    <div class="text-center mb-5">
+        <h1 class="display-4 text-primary fw-bold">☁️ Smart Weather Station</h1>
+        <p class="lead text-muted">Real-time forecasts for precision farming.</p>
 
-<div class="weather-header text-center">
-    <div class="container">
-        <h1 class="fw-bold mb-2"><i class="fas fa-cloud me-2"></i> Smart Weather Station</h1>
-        <p class="opacity-75 mb-4">Real-time forecasts for precision farming.</p>
-        
-        <form method="GET" class="search-box">
-            <input type="text" name="city" class="search-input" placeholder="Enter city (e.g. Butwal)..." value="{{ city }}">
-            
-            <button type="button" class="btn-loc" onclick="getLocation()" title="Use My Location">
-                <i class="fas fa-location-arrow"></i>
-            </button>
-            
-            <button type="submit" class="btn-search">Search</button>
-        </form>
+        <div class="row justify-content-center mt-4">
+            <div class="col-md-6">
+                <form method="GET" action="{% url 'weather_dashboard' %}" class="d-flex gap-2">
+                    <input type="text" name="city" class="form-control form-control-lg" placeholder="Enter city (e.g. Butwal)..." required>
+                    <button type="submit" class="btn btn-success btn-lg">Search</button>
+                </form>
+            </div>
+        </div>
     </div>
-</div>
 
-<div class="container mb-5">
-    <div class="row justify-content-center">
-        <div class="col-md-4 mb-4">
-            <div class="weather-card p-4 h-100">
-                <h5 class="fw-bold mb-3"><i class="fas fa-shield-alt text-danger me-2"></i> Risk Analysis</h5>
-                <hr>
-                {% for alert in alerts %}
-                    <div class="alert {% if 'Rain' in alert %}alert-danger{% elif 'Clear' in alert %}alert-warning{% else %}alert-success{% endif %} border-0 shadow-sm">
-                        {{ alert }}
-                    </div>
-                {% endfor %}
-                <div class="text-center mt-3">
-                    <small class="text-muted">Location Detected:</small>
-                    <h3 class="fw-bold text-primary">{{ city }}</h3>
+    <div class="row">
+        
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm h-100 border-0">
+                <div class="card-header bg-white border-0 pt-4">
+                    <h4 class="fw-bold text-secondary">📍 Location: {{ weather.city|default:"Unknown" }}</h4>
+                </div>
+                <div class="card-body text-center">
+                    
+                    {% if weather %}
+                        <div class="weather-main mb-3">
+                            <img src="http://openweathermap.org/img/w/{{ weather.icon }}.png" alt="weather icon" style="width: 100px; height: 100px;">
+                            <h1 class="display-1 fw-bold text-dark">{{ weather.temperature }}°C</h1>
+                            <p class="fs-4 text-capitalize text-muted">{{ weather.description }}</p>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-6">
+                                <div class="p-3 bg-light rounded">
+                                    <small class="text-muted d-block">Humidity</small>
+                                    <span class="fs-5 fw-bold text-info">{{ weather.humidity }}%</span>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="p-3 bg-light rounded">
+                                    <small class="text-muted d-block">Wind Speed</small>
+                                    <span class="fs-5 fw-bold text-primary">{{ weather.wind_speed }} m/s</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    {% else %}
+                        <div class="py-5">
+                            <i class="fas fa-satellite-dish fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">Weather data currently unavailable.</p>
+                        </div>
+                    {% endif %}
+                    
                 </div>
             </div>
         </div>
 
-        <div class="col-md-8 mb-4">
-            <div class="weather-card p-4 h-100">
-                <h5 class="fw-bold mb-3"><i class="fas fa-clock text-primary me-2"></i> 15-Hour Forecast</h5>
-                <hr>
-                {% if forecast %}
-                    <div class="d-flex overflow-auto">
-                        {% for item in forecast %}
-                        <div class="forecast-item flex-fill">
-                            <p class="mb-1 text-muted fw-bold">{{ item.time }}</p>
-                            <img src="http://openweathermap.org/img/wn/{{ item.icon }}@2x.png" width="60">
-                            <h3 class="fw-bold mb-0">{{ item.temp }}°C</h3>
-                            <small class="text-muted">{{ item.condition }}</small>
-                            <div class="mt-2 small text-primary">
-                                <i class="fas fa-tint"></i> {{ item.humidity }}%
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm h-100 border-0">
+                <div class="card-header bg-white border-0 pt-4">
+                    <h4 class="fw-bold text-secondary">🌾 Farming Advisory</h4>
+                </div>
+                <div class="card-body">
+                    
+                    {% if alert %}
+                        <div class="alert {% if 'Rain' in alert %}alert-warning{% elif 'Heat' in alert %}alert-danger{% else %}alert-success{% endif %} d-flex align-items-center" role="alert">
+                            <i class="fas fa-info-circle me-3 fs-4"></i>
+                            <div>
+                                <h5 class="alert-heading fw-bold mb-1">Status Update</h5>
+                                <p class="mb-0">{{ alert }}</p>
                             </div>
                         </div>
-                        {% endfor %}
-                    </div>
-                {% else %}
-                    <div class="text-center py-5">
-                        <i class="fas fa-satellite-dish fa-3x text-muted mb-3 opacity-25"></i>
-                        <p class="text-muted">Weather data currently unavailable.</p>
-                    </div>
-                {% endif %}
+                    {% endif %}
+
+                    <hr class="my-4">
+
+                    <h6 class="fw-bold text-dark mb-3">Recommended Actions:</h6>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item bg-transparent px-0">
+                            <i class="fas fa-check text-success me-2"></i> Monitor soil moisture levels daily.
+                        </li>
+                        <li class="list-group-item bg-transparent px-0">
+                            <i class="fas fa-check text-success me-2"></i> Check for pests if humidity is above 80%.
+                        </li>
+                        <li class="list-group-item bg-transparent px-0">
+                            <i class="fas fa-check text-success me-2"></i> Plan irrigation during early morning hours.
+                        </li>
+                    </ul>
+
+                </div>
+                <div class="card-footer bg-white border-0 pb-4">
+                    <small class="text-muted">Last updated: {{ today }}</small>
+                </div>
             </div>
         </div>
+
     </div>
 </div>
-
-<script>
-    function getLocation() {
-        if (navigator.geolocation) {
-            // Show loading state (optional)
-            document.querySelector('.btn-loc').innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
-            
-            navigator.geolocation.getCurrentPosition(showPosition, showError);
-        } else { 
-            alert("Geolocation is not supported by this browser.");
-        }
-    }
-
-    function showPosition(position) {
-        const lat = position.coords.latitude;
-        const lon = position.coords.longitude;
-        // Redirect to the same page but with lat/lon parameters
-        window.location.href = "?lat=" + lat + "&lon=" + lon;
-    }
-
-    function showError(error) {
-        // Reset button icon
-        document.querySelector('.btn-loc').innerHTML = '<i class="fas fa-location-arrow"></i>';
-        
-        switch(error.code) {
-            case error.PERMISSION_DENIED:
-                alert("Please allow location access to use this feature.");
-                break;
-            case error.POSITION_UNAVAILABLE:
-                alert("Location information is unavailable.");
-                break;
-            case error.TIMEOUT:
-                alert("The request to get user location timed out.");
-                break;
-            case error.UNKNOWN_ERROR:
-                alert("An unknown error occurred.");
-                break;
-        }
-    }
-</script>
 {% endblock %}
