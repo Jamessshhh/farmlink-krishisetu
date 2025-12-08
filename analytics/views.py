@@ -1,8 +1,61 @@
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
+import requests
+import datetime
 import random
 
-# --- HARDCODED MARKET RATES (No Database needed) ---
+# --- WEATHER DASHBOARD VIEW ---
+@login_required
+def weather_dashboard(request):
+    # Default to Kathmandu if no location found
+    location = 'Kathmandu'
+    
+    # Try to get user's location from profile (if it exists)
+    if hasattr(request.user, 'profile') and request.user.profile.location:
+        location = request.user.profile.location
+
+    # OpenWeatherMap API (Free Key)
+    api_key = 'b1b15e88fa797225412429c1c50c122a1'  # Using a public test key for now
+    url = f'http://api.openweathermap.org/data/2.5/weather?q={location}&appid={api_key}&units=metric'
+
+    weather_data = None
+    alert = None
+
+    try:
+        response = requests.get(url)
+        if response.status_code == 200:
+            data = response.json()
+            weather_data = {
+                'city': data['name'],
+                'temperature': round(data['main']['temp']),
+                'condition': data['weather'][0]['main'],
+                'description': data['weather'][0]['description'],
+                'icon': data['weather'][0]['icon'],
+                'humidity': data['main']['humidity'],
+                'wind_speed': data['wind']['speed'],
+            }
+            
+            # Simple Farming Alerts
+            cond = weather_data['condition'].lower()
+            if 'rain' in cond:
+                alert = "🌧️ Heavy Rain Alert: Delay pesticide spraying."
+            elif 'clear' in cond and weather_data['temperature'] > 30:
+                alert = "☀️ Heat Stress: Ensure irrigation for sensitive crops."
+            else:
+                alert = "✅ Good conditions for field work."
+                
+    except Exception as e:
+        print(f"Weather API Error: {e}")
+
+    context = {
+        'weather': weather_data,
+        'alert': alert,
+        'today': datetime.date.today()
+    }
+    return render(request, 'analytics/weather_dashboard.html', context)
+
+
+# --- DIET PRICE PREDICTOR (No Heavy Libraries) ---
 MARKET_RATES = {
     'Rice (Mota)': 55, 'Rice (Basmati)': 140, 'Wheat': 45, 'Maize': 35,
     'Millet (Kodo)': 55, 'Buckwheat (Fapar)': 80, 'Naked Barley (Uwa)': 250,
@@ -21,17 +74,17 @@ def price_prediction(request):
         selected_crop = request.POST.get('crop')
         selected_location = request.POST.get('location')
         
-        # 1. Get Base Price (Default to 100 if unknown)
+        # 1. Base Price
         base = MARKET_RATES.get(selected_crop, 100)
 
-        # 2. Apply Location Logic (Simple Multiplier)
+        # 2. Location Logic
         loc_factor = 1.0
         if selected_location in ['Kathmandu', 'Pokhara', 'Lalitpur']:
-            loc_factor = 1.25  # Expensive cities
+            loc_factor = 1.25
         elif selected_location in ['Chitwan', 'Jhapa']:
-            loc_factor = 0.90  # Farming hubs
+            loc_factor = 0.90
 
-        # 3. Apply Random Variation (Simulation)
+        # 3. Random Variation
         variation = random.uniform(0.95, 1.05)
         
         predicted_price = round(base * loc_factor * variation, 2)
