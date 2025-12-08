@@ -1,0 +1,252 @@
+{% extends 'marketplace/base.html' %}
+
+{% block content %}
+<style>
+    /* --- 1. MODERN HERO SECTION --- */
+    .hero-section {
+        background: linear-gradient(135deg, #198754 0%, #0f5132 100%);
+        color: white;
+        padding: 80px 0 120px;
+        border-radius: 0 0 50px 50px;
+        margin-bottom: 60px;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: -50px; right: -50px;
+        width: 300px; height: 300px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+    }
+
+    .hero-btn {
+        padding: 15px 35px;
+        font-weight: 700;
+        border-radius: 50px;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        border: none;
+    }
+    .hero-btn-light { background: white; color: #198754; }
+    .hero-btn-light:hover { background: #f8f9fa; transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+    
+    .hero-btn-outline { background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.4); }
+    .hero-btn-outline:hover { background: rgba(255,255,255,0.3); transform: translateY(-3px); }
+
+    /* --- 2. MARKET TICKER --- */
+    .ticker-container {
+        margin-top: -85px; 
+        margin-bottom: 50px;
+        position: relative;
+        z-index: 10;
+    }
+    .ticker-wrap {
+        width: 100%;
+        overflow: hidden;
+        background-color: #ffffff;
+        padding: 15px 0;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        border-left: 5px solid #ffc107;
+    }
+    .ticker {
+        display: inline-block;
+        white-space: nowrap;
+        animation: ticker 35s linear infinite;
+    }
+    .ticker-item {
+        display: inline-block;
+        padding: 0 2rem;
+        font-size: 1.05rem;
+        color: #333;
+        font-weight: 600;
+    }
+    @keyframes ticker {
+        0% { transform: translateX(100%); }
+        100% { transform: translateX(-100%); }
+    }
+
+    /* --- 3. FEATURE CARDS --- */
+    .feature-card {
+        border: none;
+        border-radius: 15px;
+        transition: all 0.3s ease;
+        background: white;
+        height: 100%;
+        position: relative;
+        overflow: hidden;
+    }
+    .feature-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+    }
+    .card-icon-box {
+        width: 60px; height: 60px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center; justify-content: center;
+        margin-bottom: 20px;
+        font-size: 1.5rem;
+    }
+    .bg-soft-green { background: #d1e7dd; color: #198754; }
+    .bg-soft-orange { background: #ffe5d0; color: #d35400; }
+    .bg-soft-blue { background: #cff4fc; color: #0dcaf0; }
+
+    /* --- 4. INSIGHT CARDS --- */
+    .insight-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        height: 100%;
+        border-left: 5px solid #198754;
+        transition: transform 0.3s;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    }
+    .insight-card:hover { transform: translateY(-5px); }
+    .insight-icon { opacity: 0.2; position: absolute; top: 20px; right: 20px; font-size: 3rem; }
+
+</style>
+
+<div class="hero-section text-center">
+    <div class="container">
+        <span class="badge bg-warning text-dark mb-3 px-3 py-2 rounded-pill fw-bold">🚀 Empowering Nepal's Farmers</span>
+        <h1 class="display-3 fw-bold mb-3">Farming Made Smarter.</h1>
+        <p class="lead mb-5 mx-auto text-light" style="max-width: 700px; opacity: 0.9;">
+            Access shared equipment, sell your harvest directly to buyers, and use AI to predict market prices—all in one place.
+        </p>
+        <div class="d-flex justify-content-center gap-3">
+            <a href="{% url 'register' %}" class="btn hero-btn hero-btn-light shadow">Get Started</a>
+            <a href="{% url 'equipment_list' %}" class="btn hero-btn hero-btn-outline">Browse Tools</a>
+        </div>
+    </div>
+</div>
+
+<div class="container ticker-container">
+    <div class="ticker-wrap">
+        <div class="ticker">
+            <div class="ticker-item"><i class="fas fa-arrow-up text-success"></i> Rice (Jhulka): ₹55/kg</div>
+            <div class="ticker-item"><i class="fas fa-minus text-secondary"></i> Wheat: ₹42/kg</div>
+            <div class="ticker-item"><i class="fas fa-arrow-down text-danger"></i> Potato (Red): ₹35/kg</div>
+            <div class="ticker-item"><i class="fas fa-arrow-up text-success"></i> Tomato (Local): ₹60/kg</div>
+            <div class="ticker-item"><i class="fas fa-arrow-up text-success"></i> Onion (Indian): ₹85/kg</div>
+            <div class="ticker-item"><i class="fas fa-minus text-secondary"></i> Maize: ₹30/kg</div>
+            <div class="ticker-item"><i class="fas fa-arrow-up text-success"></i> Rice (Jhulka): ₹55/kg</div>
+            <div class="ticker-item"><i class="fas fa-minus text-secondary"></i> Wheat: ₹42/kg</div>
+        </div>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card feature-card p-4 shadow-sm">
+                <div class="card-body">
+                    <div class="card-icon-box bg-soft-green">
+                        <i class="fas fa-tractor"></i>
+                    </div>
+                    <h4 class="fw-bold mb-2">Equipment Rental</h4>
+                    <p class="text-muted small mb-4">Rent tractors and tools from neighbors for a fraction of the cost.</p>
+                    <a href="{% url 'equipment_list' %}" class="btn btn-outline-success btn-sm rounded-pill fw-bold px-4">Rent Now</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card feature-card p-4 shadow-sm">
+                <div class="card-body">
+                    <div class="card-icon-box bg-soft-orange">
+                        <i class="fas fa-store"></i>
+                    </div>
+                    <h4 class="fw-bold mb-2">Direct Marketplace</h4>
+                    <p class="text-muted small mb-4">Sell your harvest directly to buyers. No middlemen, better profits.</p>
+                    <a href="{% url 'crop_list' %}" class="btn btn-outline-warning text-dark btn-sm rounded-pill fw-bold px-4">Visit Market</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card feature-card p-4 shadow-sm">
+                <div class="card-body">
+                    <div class="card-icon-box bg-soft-blue">
+                        <i class="fas fa-microchip"></i>
+                    </div>
+                    <h4 class="fw-bold mb-2">Smart Advisory</h4>
+                    <p class="text-muted small mb-4">AI-driven price predictions and real-time weather risk alerts.</p>
+                    <a href="{% url 'weather_dashboard' %}" class="btn btn-outline-info text-dark btn-sm rounded-pill fw-bold px-4">Check AI</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="row align-items-center mb-4">
+        <div class="col-md-8">
+            <h3 class="fw-bold text-success mb-0">🌱 Agricultural Insights</h3>
+            <p class="text-muted mb-0">Real-time advice for <strong>{% now "F Y" %}</strong></p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="insight-card position-relative" style="border-left-color: #198754;">
+                <i class="fas fa-calendar-alt insight-icon text-success"></i>
+                <h5 class="fw-bold text-success mb-3">Seasonal Guide</h5>
+                <p class="small text-muted mb-1">Current Season: <strong>{{ insight.season }}</strong></p>
+                <hr class="my-2">
+                <ul class="list-unstyled small mb-0 text-secondary">
+                    <li class="mb-1">✅ <strong class="text-dark">Plant:</strong> {{ insight.plant }}</li>
+                    <li class="mb-1">✅ <strong class="text-dark">Harvest:</strong> {{ insight.harvest }}</li>
+                    <li>⚠️ <strong class="text-danger">Alert:</strong> {{ insight.alert }}</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="insight-card position-relative" style="border-left-color: #ffc107;">
+                <i class="fas fa-chart-line insight-icon text-warning"></i>
+                <h5 class="fw-bold text-dark mb-3">Market Pulse</h5>
+                <p class="small text-muted mb-1">Trending in <strong>Local Markets</strong></p>
+                <hr class="my-2">
+                <div class="d-flex justify-content-between align-items-center mb-2 small">
+                    <span class="fw-bold text-secondary">{{ insight.market_trend }}</span>
+                    <span class="badge bg-success">High Demand</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center small">
+                    <span class="fw-bold text-secondary">Local Rice</span>
+                    <span class="badge bg-warning text-dark">Stable</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="insight-card position-relative" style="border-left-color: #0dcaf0;">
+                <i class="fas fa-lightbulb insight-icon text-info"></i>
+                <h5 class="fw-bold text-dark mb-3">Expert Tip</h5>
+                <p class="small text-muted mb-1">Topic: <strong>Best Practice</strong></p>
+                <hr class="my-2">
+                <p class="small text-secondary fst-italic mb-0">
+                    "{{ insight.tip }}"
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container text-center mb-5">
+    <div class="p-5 rounded-3 shadow text-white position-relative overflow-hidden" style="background: linear-gradient(to right, #2c3e50, #4ca1af);">
+        <div class="position-relative z-index-1">
+            <h2 class="fw-bold">Ready to modernize your harvest?</h2>
+            <p class="lead mb-4">Join KrishiSetu today and start farming smarter.</p>
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}" class="btn btn-light btn-lg rounded-pill fw-bold px-5 shadow-sm text-success">Go to Dashboard</a>
+            {% else %}
+                <a href="{% url 'register' %}" class="btn btn-light btn-lg rounded-pill fw-bold px-5 shadow-sm text-success">Create Free Account</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

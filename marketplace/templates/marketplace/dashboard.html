@@ -1,0 +1,119 @@
+{% extends 'marketplace/base.html' %}
+
+{% block content %}
+<style>
+    /* Dashboard Header */
+    .dash-header {
+        background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+        color: white;
+        padding: 50px 30px;
+        border-radius: 20px;
+        margin-bottom: 40px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+    
+    /* Action Cards */
+    .action-card {
+        background: white;
+        border: none;
+        border-radius: 15px;
+        padding: 30px;
+        transition: all 0.3s ease;
+        height: 100%;
+        position: relative;
+        overflow: hidden;
+        border-bottom: 5px solid transparent;
+    }
+    
+    .action-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    }
+    
+    .icon-circle {
+        width: 60px; height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center; justify-content: center;
+        margin-bottom: 20px;
+        font-size: 1.5rem;
+    }
+
+    /* Card Themes */
+    .card-equip { border-color: #198754; }
+    .card-equip .icon-circle { background: #d1e7dd; color: #198754; }
+    
+    .card-crop { border-color: #ffc107; }
+    .card-crop .icon-circle { background: #fff3cd; color: #ffc107; }
+    
+    .card-weather { border-color: #0dcaf0; }
+    .card-weather .icon-circle { background: #cff4fc; color: #0dcaf0; }
+    
+    .stat-number { font-size: 2.5rem; font-weight: 800; color: #333; }
+</style>
+
+<div class="container mt-4">
+    
+    <div class="dash-header d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="fw-bold mb-1">Welcome, {{ user.first_name|default:user.username }}!</h1>
+            <p class="mb-0 opacity-75"><i class="fas fa-map-marker-alt me-2"></i>{{ location }} • Member since {{ user.date_joined|date:"M Y" }}</p>
+        </div>
+        <div class="d-none d-md-block">
+            <a href="{% url 'profile' %}" class="btn btn-outline-light rounded-pill px-4 fw-bold">Edit Profile</a>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        
+        <div class="col-md-4">
+            <div class="action-card card-equip shadow-sm">
+                <div class="d-flex justify-content-between">
+                    <div class="icon-circle"><i class="fas fa-tractor"></i></div>
+                    <div class="text-end">
+                        <div class="stat-number">{{ equipment_count }}</div>
+                        <small class="text-muted text-uppercase fw-bold">Tractors Listed</small>
+                    </div>
+                </div>
+                <h4 class="fw-bold mt-3">My Garage</h4>
+                <p class="text-muted small">Manage the equipment you are renting out to others.</p>
+                <a href="{% url 'my_listings' %}" class="btn btn-outline-success w-100 rounded-pill fw-bold mt-2">Manage Equipment</a>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="action-card card-crop shadow-sm">
+                <div class="d-flex justify-content-between">
+                    <div class="icon-circle"><i class="fas fa-carrot"></i></div>
+                    <div class="text-end">
+                        <div class="stat-number">{{ crop_count }}</div>
+                        <small class="text-muted text-uppercase fw-bold">Crops for Sale</small>
+                    </div>
+                </div>
+                <h4 class="fw-bold mt-3">My Farm Shop</h4>
+                <p class="text-muted small">Update prices and inventory for your harvest.</p>
+                <a href="{% url 'my_shop' %}" class="btn btn-outline-warning text-dark w-100 rounded-pill fw-bold mt-2">Manage Shop</a>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="action-card card-weather shadow-sm">
+                <div class="d-flex justify-content-between">
+                    <div class="icon-circle"><i class="fas fa-cloud-sun"></i></div>
+                    <div class="text-end">
+                        <div class="stat-number"><i class="fas fa-check text-success" style="font-size: 2rem;"></i></div>
+                        <small class="text-muted text-uppercase fw-bold">System Status</small>
+                    </div>
+                </div>
+                <h4 class="fw-bold mt-3">Smart Advisory</h4>
+                <p class="text-muted small">Check forecast risks for your farm.</p>
+                
+                <div class="mt-2">
+                    <a href="{% url 'weather_dashboard' %}" class="btn btn-outline-info text-dark w-100 rounded-pill fw-bold">Check Weather</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

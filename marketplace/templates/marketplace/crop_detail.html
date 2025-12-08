@@ -1,0 +1,81 @@
+{% extends 'marketplace/base.html' %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+                <div class="row g-0">
+                    
+                    <div class="col-md-6 bg-light d-flex align-items-center justify-content-center">
+                        {% if crop.image %}
+                            <img src="{{ crop.image.url }}" class="img-fluid" style="width: 100%; height: 400px; object-fit: cover;">
+                        {% else %}
+                            <i class="fas fa-carrot fa-5x text-secondary opacity-25"></i>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="card-body p-5">
+                            
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div>
+                                    <h2 class="fw-bold mb-1">{{ crop.crop_name }}</h2>
+                                    <p class="text-muted mb-0">
+                                        <i class="fas fa-map-marker-alt text-danger me-1"></i> {{ crop.location }}
+                                    </p>
+                                </div>
+                                <span class="badge bg-warning text-dark fs-5">₹{{ crop.price_per_kg }}<small>/kg</small></span>
+                            </div>
+
+                            <hr>
+
+                            <div class="d-flex align-items-center mb-4">
+                                <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 45px; height: 45px;">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div>
+                                    <p class="small text-muted mb-0">Sold by</p>
+                                    <h6 class="fw-bold mb-0">{{ crop.seller.first_name|default:crop.seller.username }}</h6>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <h6 class="fw-bold text-uppercase text-muted small">Description</h6>
+                                <p class="text-secondary">{{ crop.description|default:"No description provided by the farmer." }}</p>
+                            </div>
+
+                            <div class="alert alert-light border mb-4">
+                                <i class="fas fa-box-open text-primary me-2"></i> Stock Available: <strong>{{ crop.quantity_kg }} kg</strong>
+                            </div>
+
+                            {% if user != crop.seller %}
+                                <form method="POST" class="mt-4">
+                                    {% csrf_token %}
+                                    <label class="fw-bold mb-2">How much do you need?</label>
+                                    <div class="input-group mb-3">
+                                        <input type="number" name="quantity" class="form-control form-control-lg border-warning" value="1" min="1" max="{{ crop.quantity_kg }}">
+                                        <span class="input-group-text bg-warning text-dark fw-bold">KG</span>
+                                    </div>
+                                    
+                                    <button type="submit" class="btn btn-warning w-100 btn-lg fw-bold shadow-sm">
+                                        <i class="fas fa-shopping-cart me-2"></i> Place Order
+                                    </button>
+                                    <p class="text-muted small text-center mt-2">
+                                        <i class="fas fa-info-circle me-1"></i> Seller will be notified to confirm.
+                                    </p>
+                                </form>
+                            {% else %}
+                                <div class="alert alert-info">
+                                    <i class="fas fa-user-edit me-2"></i> This is your listing. <a href="{% url 'my_shop' %}" class="fw-bold">Manage it here</a>.
+                                </div>
+                            {% endif %}
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

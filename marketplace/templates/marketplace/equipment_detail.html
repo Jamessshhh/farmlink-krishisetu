@@ -1,0 +1,69 @@
+{% extends 'marketplace/base.html' %}
+
+{% block content %}
+<div class="row mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'equipment_list' %}" class="text-decoration-none text-success">Home</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ equipment.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm border-0">
+            {% if equipment.image %}
+            <img src="{{ equipment.image.url }}" class="img-fluid rounded" alt="{{ equipment.name }}" style="width: 100%; height: 400px; object-fit: cover;">
+            {% else %}
+            <div class="bg-secondary text-white d-flex align-items-center justify-content-center rounded" style="height: 400px;">
+                <h3><i class="fas fa-image"></i> No Image</h3>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <h2 class="fw-bold">{{ equipment.name }}</h2>
+        <p class="text-muted mb-2">
+            Listed by: <span class="fw-bold text-dark">{{ equipment.owner.username }}</span>
+        </p>
+        
+        <h3 class="text-success fw-bold mb-3">₹{{ equipment.price_per_hour }} <span class="fs-6 text-muted">/ hour</span></h3>
+        
+        <div class="mb-3">
+            <span class="badge bg-secondary p-2">{{ equipment.get_category_display }}</span>
+            <span class="badge bg-info text-dark p-2 ms-1"><i class="fas fa-map-marker-alt"></i> {{ equipment.location }}</span>
+        </div>
+        
+        <h5 class="mt-4">Description</h5>
+        <p class="lead fs-6">{{ equipment.description }}</p>
+        
+        <hr class="my-4">
+        
+        <div class="card bg-white border-success shadow-sm">
+            <div class="card-header bg-success text-white fw-bold">
+                <i class="fas fa-calendar-check me-2"></i> Request Booking
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="row g-2">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold small">Start Date</label>
+                            <input type="date" name="start_date" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold small">End Date</label>
+                            <input type="date" name="end_date" class="form-control" required>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success w-100 fw-bold py-2">
+                        Confirm Request
+                    </button>
+                    <small class="text-muted text-center d-block mt-2">The owner will receive your request instantly.</small>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

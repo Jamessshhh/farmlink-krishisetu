@@ -1,0 +1,13 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Mac System Files
+.DS_Store
+
+# Database (Optional: Keep it if you want your demo data on GitHub, Remove if you want a fresh DB)
+# db.sqlite3
+
+# Media (Optional: Remove if you want to exclude user uploads)
+# media/*.pkl

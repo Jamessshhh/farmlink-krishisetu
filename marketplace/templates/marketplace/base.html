@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FarmLink KrishiSetu</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { background-color: #f0fdf4; font-family: 'Poppins', sans-serif; }
+        .navbar-custom { background: linear-gradient(90deg, #064e3b 0%, #059669 100%); padding: 15px 0; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        .navbar-brand { font-weight: 700; font-size: 1.6rem; color: white !important; letter-spacing: -0.5px; }
+        .nav-link { color: rgba(255,255,255,0.85) !important; font-weight: 500; margin-right: 15px; transition: all 0.3s ease; position: relative; }
+        .nav-link::after { content: ''; position: absolute; width: 0; height: 2px; bottom: 0; left: 0; background-color: #fbbf24; transition: width 0.3s; }
+        .nav-link:hover { color: #fbbf24 !important; transform: translateY(-2px); }
+        .nav-link:hover::after { width: 100%; }
+        .btn-cta { background: #fbbf24; color: #1e3a8a; font-weight: 700; border-radius: 50px; padding: 8px 25px; box-shadow: 0 4px 15px rgba(251, 191, 36, 0.3); border: none; transition: all 0.3s ease; }
+        .btn-cta:hover { background: #f59e0b; transform: translateY(-2px) scale(1.05); }
+        .profile-img-nav { width: 38px; height: 38px; object-fit: cover; border: 2px solid rgba(255,255,255,0.8); border-radius: 50%; transition: border-color 0.3s; }
+        .nav-item.dropdown:hover .profile-img-nav { border-color: #fbbf24; }
+        .footer { background: #064e3b; color: rgba(255,255,255,0.7); padding: 60px 0 30px; margin-top: 80px; font-size: 0.9rem; }
+        .footer-link:hover { color: #fbbf24; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="{% url 'home' %}">
+                <i class="fas fa-tractor me-2 text-warning"></i>
+                <span>FarmLink <span class="text-warning">KrishiSetu</span></span>
+            </a>
+            
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'equipment_list' %}">
+                            <i class="fas fa-search me-1"></i> Rent Tools
+                        </a>
+                    </li>
+
+                    <li class="nav-item ms-lg-1 me-lg-3">
+                        <a class="btn btn-cta text-dark" href="{% url 'my_listings' %}">
+                            <i class="fas fa-plus-circle me-1"></i> List My Equipment
+                        </a>
+                    </li>
+                    
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-shopping-basket me-1"></i> Marketplace
+                        </a>
+                        <ul class="dropdown-menu shadow border-0 mt-2" style="border-radius: 12px; overflow: hidden;">
+                            <li><a class="dropdown-item py-2" href="{% url 'crop_list' %}"><i class="fas fa-carrot me-2 text-warning"></i> Buy Fresh Crops</a></li>
+                            <li><a class="dropdown-item py-2" href="{% url 'my_shop' %}"><i class="fas fa-store me-2 text-danger"></i> My Farm Shop</a></li>
+                        </ul>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'weather_dashboard' %}">
+                            <i class="fas fa-cloud-sun me-1"></i> Weather
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'price_prediction' %}">
+                            <i class="fas fa-chart-line me-1 text-info"></i> Price AI
+                        </a>
+                    </li>
+                    
+                    {% if user.is_authenticated %}
+                        <li class="nav-item dropdown ms-lg-3">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown">
+                                {% if user.profile.image %}
+                                    <img src="{{ user.profile.image.url }}" class="profile-img-nav shadow-sm">
+                                {% else %}
+                                    <div class="profile-img-nav bg-warning d-flex align-items-center justify-content-center text-dark fw-bold">{{ user.username|first|upper }}</div>
+                                {% endif %}
+                                <span class="d-none d-lg-block">{{ user.username }}</span>
+                                {% if notification_count > 0 %}
+                                    <span class="badge bg-danger rounded-circle p-1 ms-1" style="font-size: 0.6rem;">●</span>
+                                {% endif %}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 mt-3 p-2" style="border-radius: 15px; min-width: 220px;">
+                                <li><a class="dropdown-item rounded-3 py-2 fw-bold text-primary" href="{% url 'dashboard' %}"><i class="fas fa-tachometer-alt me-2"></i> Dashboard</a></li>
+                                <li>
+                                    <a class="dropdown-item rounded-3 py-2 fw-bold d-flex justify-content-between align-items-center" href="{% url 'booking_manager' %}">
+                                        <span><i class="fas fa-bell me-2 text-warning"></i> Notifications</span>
+                                        {% if notification_count > 0 %}
+                                            <span class="badge bg-danger rounded-pill">{{ notification_count }}</span>
+                                        {% endif %}
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item rounded-3 py-2" href="{% url 'profile' %}"><i class="fas fa-user-circle me-2 text-secondary"></i> My Profile</a></li>
+                                <li><a class="dropdown-item rounded-3 py-2" href="{% url 'my_listings' %}"><i class="fas fa-tractor me-2 text-secondary"></i> My Equipment</a></li>
+                                <li><a class="dropdown-item rounded-3 py-2" href="{% url 'my_shop' %}"><i class="fas fa-leaf me-2 text-secondary"></i> My Crops</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form action="{% url 'logout' %}" method="post" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item rounded-3 py-2 text-danger fw-bold"><i class="fas fa-sign-out-alt me-2"></i> Logout</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item ms-lg-3 border-start ps-lg-3 border-secondary">
+                            <a class="nav-link d-inline-block" href="{% url 'login' %}">Login</a>
+                            <a class="btn btn-sm btn-outline-warning ms-2 rounded-pill px-3" href="{% url 'register' %}">Sign Up</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4" style="min-height: 80vh;">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm border-0 rounded-3" role="alert">
+                    <i class="fas fa-info-circle me-2"></i> {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+        
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5 class="fw-bold text-white mb-3">FarmLink KrishiSetu</h5>
+                    <p class="opacity-75 small">Empowering farmers through technology.</p>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h6 class="fw-bold text-warning mb-3 text-uppercase">Contact Us</h6>
+                    <ul class="list-unstyled small opacity-75">
+                        <li class="mb-2"><i class="fas fa-envelope me-2"></i> <a href="mailto:riteshmahara77@gmail.com" class="text-white text-decoration-none">riteshmahara77@gmail.com</a></li>
+                        <li class="mb-2"><i class="fas fa-phone me-2"></i> +977 9841453987</li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h6 class="fw-bold text-warning mb-3 text-uppercase">Follow Us</h6>
+                    <div>
+                        <a href="https://www.instagram.com/gkdjj_koch/" target="_blank" class="btn btn-outline-light btn-sm rounded-circle me-2"><i class="fab fa-instagram"></i></a>
+                        <a href="https://www.facebook.com/rites.mahara/" target="_blank" class="btn btn-outline-light btn-sm rounded-circle me-2"><i class="fab fa-facebook-f"></i></a>
+                        <a href="https://www.linkedin.com/in/rites-mahara-a1479a267/" target="_blank" class="btn btn-outline-light btn-sm rounded-circle"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr class="opacity-25 my-4">
+            <div class="text-center small opacity-50">&copy; 2025 FarmLink KrishiSetu.</div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

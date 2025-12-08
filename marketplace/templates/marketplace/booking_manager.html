@@ -1,0 +1,147 @@
+{% extends 'marketplace/base.html' %}
+
+{% block content %}
+<style>
+    .booking-card {
+        background: white; border: none; border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        border-left: 5px solid #ddd; transition: 0.2s;
+    }
+    .booking-card:hover { transform: translateY(-3px); }
+    .status-PENDING { border-left-color: #ffc107; background: #fffdf5; }
+    .status-CONFIRMED { border-left-color: #198754; background: #f0fdf4; }
+    .status-REJECTED { border-left-color: #dc3545; opacity: 0.7; }
+    
+    .nav-pills .nav-link { color: #555; background: white; border: 1px solid #eee; margin-right: 10px; }
+    .nav-pills .nav-link.active { background: #198754; color: white; border-color: #198754; }
+    
+    .badge-counter {
+        background: #dc3545; color: white; font-size: 0.7rem; 
+        padding: 3px 6px; border-radius: 50%; position: relative; top: -8px; left: -5px;
+    }
+</style>
+
+<div class="container mt-4 mb-5">
+    <h2 class="fw-bold mb-4"><i class="fas fa-bell text-warning me-2"></i> Notification Center</h2>
+
+    <ul class="nav nav-pills mb-4 p-3 bg-white rounded shadow-sm" id="pills-tab" role="tablist">
+        
+        <li class="nav-item">
+            <button class="nav-link active fw-bold px-4" data-bs-toggle="pill" data-bs-target="#pills-equip">
+                <i class="fas fa-tractor me-2"></i> Equipment
+                {% with pending_eq=incoming_eq|length %} 
+                    {% if pending_eq > 0 %}
+                        <span class="badge bg-danger ms-2">{{ pending_eq }}</span>
+                    {% endif %}
+                {% endwith %}
+            </button>
+        </li>
+
+        <li class="nav-item">
+            <button class="nav-link fw-bold px-4" data-bs-toggle="pill" data-bs-target="#pills-crop">
+                <i class="fas fa-leaf me-2"></i> Crop Orders
+                {% with pending_crop=incoming_crop|length %} 
+                    {% if pending_crop > 0 %}
+                        <span class="badge bg-danger ms-2">{{ pending_crop }}</span>
+                    {% endif %}
+                {% endwith %}
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+        
+        <div class="tab-pane fade show active" id="pills-equip">
+            <div class="row">
+                <div class="col-lg-6">
+                    <h5 class="text-success fw-bold mb-3">📥 Requests for My Tools</h5>
+                    {% for item in incoming_eq %}
+                    <div class="booking-card p-3 mb-3 status-{{ item.status }}">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h6 class="fw-bold mb-1"><span class="text-primary">{{ item.renter.first_name }}</span> request: {{ item.equipment.name }}</h6>
+                                <p class="small text-muted mb-1">{{ item.start_date }} to {{ item.end_date }}</p>
+                                {% if item.status == 'CONFIRMED' %}
+                                    <div class="alert alert-success py-1 px-2 d-inline-block small mb-0">Call: <strong>{{ item.renter.profile.phone_number }}</strong></div>
+                                {% endif %}
+                            </div>
+                            <div class="text-end">
+                                {% if item.status == 'PENDING' %}
+                                    <a href="{% url 'approve_booking' item.id %}" class="btn btn-sm btn-success d-block mb-1">Accept</a>
+                                    <a href="{% url 'reject_booking' item.id %}" class="btn btn-sm btn-outline-danger d-block">Deny</a>
+                                {% else %}<span class="badge bg-secondary">{{ item.status }}</span>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}<p class="text-muted">No requests yet.</p>{% endfor %}
+                </div>
+
+                <div class="col-lg-6">
+                    <h5 class="text-primary fw-bold mb-3">📤 My Rentals (Sent)</h5>
+                    {% for item in outgoing_eq %}
+                    <div class="booking-card p-3 mb-3 status-{{ item.status }}">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h6 class="fw-bold mb-1">{{ item.equipment.name }}</h6>
+                                {% if item.status == 'CONFIRMED' %}
+                                    <div class="alert alert-success py-1 px-2 d-inline-block small mb-0">Owner: <strong>{{ item.equipment.owner.profile.phone_number }}</strong></div>
+                                {% endif %}
+                            </div>
+                            <div class="text-end"><span class="badge bg-secondary">{{ item.status }}</span></div>
+                        </div>
+                    </div>
+                    {% empty %}<p class="text-muted">No active rentals.</p>{% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="pills-crop">
+            <div class="row">
+                <div class="col-lg-6">
+                    <h5 class="text-success fw-bold mb-3">📥 Orders for My Crops</h5>
+                    {% for item in incoming_crop %}
+                    <div class="booking-card p-3 mb-3 status-{{ item.status }}">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h6 class="fw-bold mb-1"><span class="text-primary">{{ item.buyer.first_name }}</span> wants {{ item.quantity_kg }}kg {{ item.crop.crop_name }}</h6>
+                                <p class="small text-muted mb-1">Total: ₹{{ item.quantity_kg|add:"0" }} x {{ item.crop.price_per_kg }}</p>
+                                
+                                {% if item.status == 'CONFIRMED' %}
+                                    <div class="alert alert-success py-1 px-2 d-inline-block small mb-0">
+                                        <i class="fas fa-phone me-1"></i> Call Buyer: <strong>{{ item.buyer.profile.phone_number }}</strong>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="text-end">
+                                {% if item.status == 'PENDING' %}
+                                    <a href="{% url 'approve_crop_order' item.id %}" class="btn btn-sm btn-success d-block mb-1">Accept</a>
+                                    <a href="{% url 'reject_crop_order' item.id %}" class="btn btn-sm btn-outline-danger d-block">Deny</a>
+                                {% else %}<span class="badge bg-secondary">{{ item.status }}</span>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}<p class="text-muted">No orders received.</p>{% endfor %}
+                </div>
+
+                <div class="col-lg-6">
+                    <h5 class="text-primary fw-bold mb-3">📤 My Purchases (Sent)</h5>
+                    {% for item in outgoing_crop %}
+                    <div class="booking-card p-3 mb-3 status-{{ item.status }}">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h6 class="fw-bold mb-1">Buying: {{ item.crop.crop_name }} ({{ item.quantity_kg }}kg)</h6>
+                                {% if item.status == 'CONFIRMED' %}
+                                    <div class="alert alert-success py-1 px-2 d-inline-block small mb-0">Seller: <strong>{{ item.crop.seller.profile.phone_number }}</strong></div>
+                                {% endif %}
+                            </div>
+                            <div class="text-end"><span class="badge bg-secondary">{{ item.status }}</span></div>
+                        </div>
+                    </div>
+                    {% empty %}<p class="text-muted">No orders placed.</p>{% endfor %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

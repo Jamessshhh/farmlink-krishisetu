@@ -1,0 +1,223 @@
+{% extends 'marketplace/base.html' %}
+
+{% block content %}
+<style>
+    /* Page Layout */
+    .profile-header-bg {
+        background: linear-gradient(135deg, #198754 0%, #064e3b 100%);
+        height: 150px;
+        border-radius: 20px 20px 0 0;
+        margin-bottom: -75px; /* Pulls content up */
+    }
+
+    /* Left Card: Digital ID Style */
+    .profile-card {
+        background: white;
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        text-align: center;
+        overflow: hidden;
+        position: relative;
+    }
+    
+    .profile-img-container {
+        position: relative;
+        display: inline-block;
+        margin-top: 20px;
+        padding: 5px;
+        background: white;
+        border-radius: 50%;
+    }
+
+    .profile-img-lg {
+        width: 140px;
+        height: 140px;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 4px solid #f8f9fa;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+    }
+
+    .info-list {
+        text-align: left;
+        padding: 0 20px 20px;
+    }
+    .info-item {
+        padding: 12px 0;
+        border-bottom: 1px solid #f0f0f0;
+        color: #555;
+        font-size: 0.95rem;
+    }
+    .info-item:last-child { border-bottom: none; }
+    .info-item i { width: 25px; color: #198754; }
+
+    /* Right Card: Edit Form */
+    .edit-card {
+        background: white;
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        padding: 30px;
+    }
+
+    .section-title {
+        font-weight: 700;
+        color: #198754;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 1px;
+        margin-bottom: 15px;
+        border-bottom: 2px solid #e9ecef;
+        padding-bottom: 10px;
+    }
+
+    /* Form Inputs */
+    .form-control-custom {
+        border: 2px solid #f1f3f5;
+        border-radius: 10px;
+        padding: 12px;
+        transition: all 0.3s;
+    }
+    .form-control-custom:focus {
+        border-color: #198754;
+        box-shadow: 0 0 0 4px rgba(25, 135, 84, 0.1);
+    }
+    
+    .btn-save {
+        background: linear-gradient(45deg, #198754, #146c43);
+        border: none;
+        border-radius: 50px;
+        padding: 12px 30px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        box-shadow: 0 5px 15px rgba(25, 135, 84, 0.3);
+        transition: transform 0.2s;
+    }
+    .btn-save:hover {
+        transform: translateY(-2px);
+        background: linear-gradient(45deg, #146c43, #0f5132);
+    }
+</style>
+
+<div class="container mt-4 mb-5">
+    
+    <div class="profile-header-bg shadow-sm"></div>
+
+    <div class="row g-4 px-3">
+        
+        <div class="col-lg-4">
+            <div class="profile-card pb-4">
+                <div class="profile-img-container">
+                    <img src="{{ user.profile.image.url }}" class="profile-img-lg">
+                </div>
+                
+                <h3 class="fw-bold mt-3 mb-1">
+                    {% if user.first_name %}{{ user.first_name }} {{ user.last_name }}{% else %}{{ user.username }}{% endif %}
+                </h3>
+                <p class="text-muted small mb-4">@{{ user.username }}</p>
+
+                <div class="info-list">
+                    <div class="info-item">
+                        <i class="fas fa-tractor"></i> 
+                        <strong>Farm:</strong> {{ user.profile.farm_name|default:"Not set" }}
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-map-marker-alt text-danger"></i> 
+                        <strong>Loc:</strong> {{ user.profile.district|default:"Unknown" }}
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-phone text-primary"></i> 
+                        {{ user.profile.phone_number|default:"No phone" }}
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-envelope text-warning"></i> 
+                        {{ user.email }}
+                    </div>
+                </div>
+                
+                <div class="px-4 mt-2">
+                    <a href="{% url 'dashboard' %}" class="btn btn-outline-success w-100 rounded-pill fw-bold">
+                        <i class="fas fa-tachometer-alt me-2"></i> Go to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="edit-card">
+                <div class="d-flex align-items-center mb-4">
+                    <div class="bg-light rounded-circle p-3 me-3 text-success">
+                        <i class="fas fa-user-cog fa-lg"></i>
+                    </div>
+                    <div>
+                        <h4 class="fw-bold mb-0">Edit Profile</h4>
+                        <p class="text-muted small mb-0">Update your personal and farm details.</p>
+                    </div>
+                </div>
+
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <div class="section-title mt-2">
+                        <i class="fas fa-lock me-2"></i> Login Details
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="small fw-bold text-muted mb-1">Username</label>
+                            {{ u_form.username }} 
+                        </div>
+                        <div class="col-md-6">
+                            <label class="small fw-bold text-muted mb-1">Email Address</label>
+                            {{ u_form.email }}
+                        </div>
+                    </div>
+
+                    <div class="section-title">
+                        <i class="fas fa-seedling me-2"></i> Farm Identity
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="small fw-bold text-muted mb-1">Farm Name</label>
+                            {{ p_form.farm_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="small fw-bold text-muted mb-1">Phone Number</label>
+                            {{ p_form.phone_number }}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="small fw-bold text-muted mb-1">Full Address (Ward/Village)</label>
+                        {{ p_form.address }}
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="small fw-bold text-muted mb-1">District</label>
+                            {{ p_form.district }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="small fw-bold text-muted mb-1">Profile Picture</label>
+                            {{ p_form.image }}
+                        </div>
+                    </div>
+
+                    <div class="text-end mt-4">
+                        <button type="submit" class="btn btn-save text-white shadow-sm">
+                            <i class="fas fa-save me-2"></i> Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var inputs = document.querySelectorAll('input, select, textarea');
+    inputs.forEach(function(input) {
+        input.classList.add('form-control', 'form-control-custom');
+    });
+</script>
+{% endblock %}
