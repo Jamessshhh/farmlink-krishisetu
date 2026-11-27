@@ -1,7 +1,8 @@
+import os
 import requests
 
 def get_weather_forecast(city=None, lat=None, lon=None):
-    API_KEY = "ad574d500e8afe03c826bee2296669ad"
+    API_KEY = os.environ.get("ad574d500e8afe03c826bee2296669ad", "")
     BASE_URL = "https://api.openweathermap.org/data/2.5/forecast"
     
     # LOGIC: If we have coordinates, use them. Otherwise, use city.

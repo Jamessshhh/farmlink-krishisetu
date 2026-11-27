@@ -1,117 +1,138 @@
 # FarmLink KrishiSetu 🚜🌾
-### Bridging Technology and Agriculture for Nepal
 
-**FarmLink KrishiSetu** is a comprehensive smart agriculture platform designed to empower farmers in Nepal. It combines a two-sided marketplace for equipment and crops with advanced AI analytics to modernize traditional farming practices.
+**A smart agriculture marketplace for Nepal: rent farm equipment, sell crops, check local weather, and get indicative crop prices.**
 
----
+[![Live Demo](https://img.shields.io/badge/demo-live-brightgreen)](https://farmlink-krishisetu.vercel.app)
+![Django](https://img.shields.io/badge/Django-5.0-092E20?logo=django)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+![Deployed on Vercel](https://img.shields.io/badge/deployed-Vercel-black?logo=vercel)
 
-## 🚀 Key Features
+**🔗 Live app: [farmlink-krishisetu.vercel.app](https://farmlink-krishisetu.vercel.app)**
 
-### 1. Two-Sided Marketplace 🚜
-- **Equipment Rental:** Farmers can rent out idle tractors, harvesters, and tools to others.
-- **Crop Sales:** Direct-to-consumer marketplace for fresh produce (Rice, Vegetables, Fruits).
-- **Booking System:** Integrated approval system where owners accept/reject requests before contact details are revealed (Trust & Safety).
+Many Nepali farmers own machinery that sits idle for most of the year, while others cannot afford it. Selling produce usually means going through middlemen. KrishiSetu ("Agri-Bridge") connects the two sides directly, with an approval step so phone numbers are only shared once an owner or seller agrees.
 
-### 2. AI Price Intelligence 🤖
-- **Price Predictor:** Uses a **Random Forest Machine Learning** model to forecast crop prices.
-- **National Coverage:** Custom-trained on data for all **77 Districts** of Nepal.
-- **Smart Logic:** Factors in seasonality, rainfall patterns, and regional transport costs for 50+ crop varieties (including Yarsagumba, Jimbu, and Timur).
+## Features
 
-### 3. Smart Weather Station 🌦️
-- **Real-Time Data:** Fetches live weather and forecasts using the OpenWeatherMap API.
-- **Risk Analysis:** Automatically generates farming alerts (e.g., "Heavy Rain: Delay Spraying").
-- **GPS Integration:** Detects user location for hyper-local forecasts.
+### Two-sided marketplace
+- **Equipment rental:** list tractors, harvesters, ploughs, sprayers and tools with a price per hour, location and photo. Others can browse, filter and request a booking for a date range.
+- **Crop sales:** farmers list produce with quantity (kg), price per kg and location. Buyers place orders for a quantity.
+- **Approval flow:** every booking and order starts as `PENDING`. The owner or seller approves or rejects it, and contact details appear in the booking manager only after approval.
+- **Self-service management:** edit or delete your own listings, view "My Listings" and "My Shop", and track requests from one booking manager page.
 
-### 4. Digital Farmer Profile 🆔
-- **Identity:** Digital ID card system for farmers.
-- **Dashboard:** Centralized hub to manage rentals, sales, and analytics.
+### Digital farmer profile
+- Registration and login, with a profile holding farm name, user type (Farmer / Equipment Owner / Both), phone, address, district and photo.
+- A dashboard that gathers your rentals, sales and requests in one place.
 
----
+### Weather dashboard
+- Current conditions from the OpenWeatherMap API for any city you search, defaulting to your profile location or district.
+- Simple farming alerts (for example, a rain warning to delay spraying).
+- If the API is unreachable or no key is configured, the page falls back to clearly labelled **simulated** data rather than failing.
 
-## 🛠️ Tech Stack
+### Crop price estimator
+- Pick a crop and location to get an indicative price per kg.
+- The **live app** uses a lightweight rule-based estimator (market rate × location factor × small variation) so it fits Vercel's serverless size limits.
+- `analytics/build_ml.py` trains an experimental **Random Forest** model over 77 districts and 36 crop varieties (including Yarsagumba, Jimbu and Timur). It is trained on **synthetic data generated from hand-set market rates, seasonality and rainfall rules**, not on historical market records, and it is not wired into the deployed app. Treat all prices as illustrative, not as market forecasts.
 
-* **Backend:** Django (Python Web Framework)
-* **Frontend:** Bootstrap 5, HTML5, CSS3, JavaScript
-* **Database:** SQLite (Default)
-* **AI/ML:** Scikit-Learn, Pandas, NumPy (Random Forest Regressor)
-* **API:** OpenWeatherMap API
+## Tech stack
 
----
+| Layer | Tools |
+|---|---|
+| Backend | Django 5.0, Gunicorn |
+| Frontend | Django templates, Bootstrap 5, HTML/CSS/JS |
+| Database | SQLite locally; PostgreSQL in production via `DATABASE_URL` (`dj-database-url`) |
+| Media | Cloudinary (`django-cloudinary-storage`) |
+| Static files | WhiteNoise |
+| Weather | OpenWeatherMap API |
+| ML (optional) | scikit-learn, pandas, NumPy |
+| Hosting | Vercel (`@vercel/python`) |
 
-## ⚙️ Installation & Setup
+## Getting started
 
-Follow these steps to run the project locally for testing or evaluation.
+### 1. Clone and install
 
-### 1. Clone the Repository
 ```bash
-git clone [https://github.com/yourusername/farmlink-krishisetu.git](https://github.com/yourusername/farmlink-krishisetu.git)
+git clone https://github.com/Jamessshhh/farmlink-krishisetu.git
 cd farmlink-krishisetu
 
-### 2. Create Virtual Environment
-It is recommended to use a virtual environment to manage dependencies.
-
-```bash
-# Windows
-python -m venv venv
-venv\Scripts\activate
-
-# Mac/Linux
 python3 -m venv venv
-source venv/bin/activate
+source venv/bin/activate        # Windows: venv\Scripts\activate
 
-###3. Install Dependencies
-```bash
-pip install django pandas numpy scikit-learn requests pillow
+pip install -r requirements.txt
+```
 
-###4. Initialize Database
+### 2. Configure environment variables
+
+Copy `.env.example` and set the values in your shell (or your own env tooling):
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `DJANGO_SECRET_KEY` | Production | Django secret key (a dev fallback is used if unset) |
+| `DEBUG` | No | `True` by default; set `False` in production |
+| `OPENWEATHER_API_KEY` | For live weather | Free key from [openweathermap.org](https://openweathermap.org/api) |
+| `DATABASE_URL` | Production | PostgreSQL connection string; SQLite is used if unset |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | For image uploads | Media storage |
+
 ```bash
-python manage.py makemigrations
+export OPENWEATHER_API_KEY=your_key_here
+```
+
+### 3. Set up the database and run
+
+```bash
 python manage.py migrate
-
-###5. 🧠 Train the AI Brain (Critical Step)
-Before running the server, you must generate the machine learning model.
-
-```bash
-python analytics/build_ml.py
-Wait for the message: ✅ SUCCESS! AI is ready for all 77 districts.
-
-###6. Run the Server
-```bash
+python manage.py createsuperuser   # optional, for /admin
 python manage.py runserver
+```
 
-## 🤝 Project Structure
+Open <http://127.0.0.1:8000>.
+
+### 4. (Optional) Train the experimental price model
+
+```bash
+pip install pandas numpy scikit-learn
+python analytics/build_ml.py
+```
+
+This regenerates `analytics/price_model.pkl` and `analytics/encoders.pkl`.
+
+## Deployment (Vercel)
+
+The repo includes a `vercel.json` that serves the Django WSGI app. Set the environment variables above in the Vercel project settings. Use a hosted PostgreSQL database (for example Neon) and Cloudinary, because Vercel's filesystem is read-only.
+
+## Project structure
 
 ```text
 farmlink_project/
-│
-├── manage.py                   # Django Command Line Utility
-├── db.sqlite3                  # Database File (Stores Users, Equipment, Orders)
-│
-├── krishisetu/                 # Main Project Configuration
-│   ├── __init__.py
-│   ├── asgi.py
-│   ├── settings.py             # Global Settings (Installed Apps, Middleware)
-│   ├── urls.py                 # Main URL Routing
-│   └── wsgi.py
-│
-├── analytics/                  # AI & Weather Module
-│   ├── build_ml.py             # Script to Generate & Train the AI Model
-│   ├── price_model.pkl         # Trained Random Forest Model (The "Brain")
-│   ├── encoders.pkl            # Encoders for Crop/District Labels
-│   ├── urls.py                 # Analytics Routes
-│   └── views.py                # Logic for Weather & Price Prediction
-│
-├── marketplace/                # Core Application Logic
-│   ├── admin.py                # Admin Panel Config
-│   ├── models.py               # Database Models (Equipment, Booking, CropListing)
-│   ├── forms.py                # Forms for Listing/Editing Items
-│   ├── urls.py                 # Marketplace Routes
-│   ├── views.py                # Views for Dashboard, Rentals, Sales
-│   └── templates/
-│       └── marketplace/        # HTML Files (Home, Dashboard, Listings)
-│
-└── users/                      # Authentication System
-    ├── models.py               # User Profile Extensions (if any)
-    ├── views.py                # Login/Register Logic
-    └── templates/
-        └── users/              # Login/Register/Profile HTML Pages
+├── manage.py
+├── vercel.json              # Vercel build and routing
+├── requirements.txt
+├── krishisetu/              # Project config (settings, urls, wsgi/asgi)
+├── marketplace/             # Equipment, bookings, crop listings, orders, dashboard
+│   ├── models.py            # Equipment, Booking, CropListing, CropOrder
+│   ├── views.py / urls.py / forms.py
+│   └── templates/marketplace/
+├── users/                   # Registration, login, farmer profile
+│   ├── models.py            # Profile (user type, phone, district, photo)
+│   └── templates/users/
+└── analytics/               # Weather and price estimation
+    ├── views.py             # Weather dashboard and price estimator
+    ├── utils.py             # OpenWeatherMap forecast helper
+    ├── build_ml.py          # Experimental Random Forest training script
+    └── templates/analytics/
+```
+
+## Roadmap
+
+- Train the price model on real market data (for example Kalimati wholesale prices) and wire it into the app
+- Multi-day forecast and GPS-based location on the weather page
+- Nepali language support
+- Automated tests for booking and order approval flows
+- Ratings and reviews for owners and sellers
+
+## Author
+
+**Ritesh Mahara** · [@Jamessshhh](https://github.com/Jamessshhh)
+
+## License
+
+Add a `LICENSE` file (MIT is a common choice) before reusing or distributing this project.

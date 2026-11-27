@@ -1,13 +1,18 @@
 # Python
 venv/
+.venv/
 __pycache__/
 *.pyc
 
-# Mac System Files
+# macOS
 .DS_Store
 
-# Database (Optional: Keep it if you want your demo data on GitHub, Remove if you want a fresh DB)
-# db.sqlite3
+# Secrets / local config
+.env
+.env.*
 
-# Media (Optional: Remove if you want to exclude user uploads)
-# media/*.pkl
+# Local database and uploads (contain user data)
+db.sqlite3
+media/
+equipment_images/
+staticfiles/

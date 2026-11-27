@@ -1,5 +1,6 @@
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
+import os
 import requests
 import datetime
 import random
@@ -7,30 +8,20 @@ import random
 # --- WEATHER DASHBOARD VIEW ---
 @login_required
 def weather_dashboard(request):
-    # 1. Determine Location Priority: 
-    #    Priority A: User typed something in the search box
-    #    Priority B: User's Profile (if it exists)
-    #    Priority C: Default to 'Kathmandu'
-    
     location = 'Kathmandu' # Default
 
-    # Check Search Bar (GET request)
-    search_city = request.GET.get('city')
-    if search_city:
-        location = search_city
-    # Check Profile (Safely)
+    # 1. Check Search Bar
+    if request.GET.get('city'):
+        location = request.GET.get('city')
+    # 2. Check User Profile (Safe Mode)
     elif hasattr(request.user, 'profile'):
-        # Try different common field names
         if getattr(request.user.profile, 'location', None):
             location = request.user.profile.location
-        elif getattr(request.user.profile, 'city', None):
-            location = request.user.profile.city
         elif getattr(request.user.profile, 'district', None):
             location = request.user.profile.district
 
-    # 2. Try Fetching Real Weather
-    # (Get a free key at openweathermap.org if this one fails)
-    api_key = '8a6c6bf0a73806a60c091f3892124e0d' 
+    # 3. Try Real API
+    api_key = os.environ.get('OPENWEATHER_API_KEY', '')
     url = f'http://api.openweathermap.org/data/2.5/weather?q={location}&appid={api_key}&units=metric'
 
     weather_data = None
@@ -52,32 +43,29 @@ def weather_dashboard(request):
     except Exception as e:
         print(f"Weather API Error: {e}")
 
-    # 3. BACKUP MODE: If API failed (Key invalid/limit reached), generate SIMULATED data
-    # This ensures the UI never looks broken to the examiner.
+    # 4. FORCE BACKUP: If API failed, create Fake Data
     if not weather_data:
         weather_data = {
             'city': location.title(),
-            'temperature': random.randint(20, 32), # Simulate warm weather
-            'condition': 'Clear',
+            'temperature': random.randint(22, 30),
+            'condition': 'Sunny',
             'description': 'clear sky (simulated)',
-            'icon': '01d', # Sunny icon
-            'humidity': random.randint(40, 70),
-            'wind_speed': random.randint(2, 10),
+            'icon': '01d',
+            'humidity': 60,
+            'wind_speed': 5,
         }
-        alert = "⚠️ Network/API Error: Showing simulated data."
+        alert = "⚠️ API Error: Showing simulated data."
 
-    # 4. Generate Farming Alerts based on the (Real or Simulated) Data
-    if not alert: # Only generate if we haven't already set an error alert
-        cond = weather_data['condition'].lower()
-        if 'rain' in cond:
+    # 5. Generate Alerts
+    if not alert: 
+        if 'rain' in weather_data['condition'].lower():
             alert = "🌧️ Heavy Rain Alert: Delay pesticide spraying."
-        elif 'clear' in cond and weather_data['temperature'] > 30:
-            alert = "☀️ Heat Stress: Ensure irrigation for sensitive crops."
         else:
             alert = "✅ Good conditions for field work."
 
+    # Variable name is 'weather'
     context = {
-        'weather': weather_data,
+        'weather': weather_data, 
         'alert': alert,
         'today': datetime.date.today()
     }
